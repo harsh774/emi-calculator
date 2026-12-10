@@ -518,3 +518,5 @@ a:hover { color: var(--navy-deep); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.page-placeholder { margin: 0; padding: 24px; border-radius: var(--radius-2xl); font-size: 15px; color: #4F5B6D; }

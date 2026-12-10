@@ -12,6 +12,21 @@ export default function BreakdownSheet({ open, model, onClose, onSchedule }: Pro
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
+  const hasResult = !!model.result
+
+  // Close if the result goes away or the viewport becomes wide.
+  useEffect(() => {
+    if (open && !hasResult) closeRef.current()
+  }, [open, hasResult])
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onChange = () => { if (mq.matches) closeRef.current() }
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow

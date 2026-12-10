@@ -19,7 +19,7 @@ export function Schedule({ rows, hasPre, online, onDownload }: Props) {
   const moreLabel = expanded ? 'Show first 5 years' : `Show all ${rows.length} years`
 
   return (
-    <section id="schedule" aria-labelledby="sch-h" className="glass schedule">
+    <section aria-labelledby="sch-h" className="glass schedule">
       <div className="sch-head">
         <div className="sch-intro">
           <h2 id="sch-h">Repayment schedule</h2>
