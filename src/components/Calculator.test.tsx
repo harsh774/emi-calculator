@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
 
@@ -34,4 +34,42 @@ test('existing loan and part-payment', async () => {
   expect(screen.getByRole('region', { name:'Result' })).toHaveTextContent('Interest saved')
   await user.click(screen.getByRole('radio', { name:/Lower my EMI/ }))
   expect(screen.getByRole('region', { name:'Result' })).toHaveTextContent('₹19,839')
+})
+
+test('the better mode card carries the Saves more badge', async () => {
+  const user = userEvent.setup(); render(<App />)
+  await user.click(screen.getByRole('switch', { name:'Already paying this loan?' }))
+  await user.type(screen.getByLabelText('EMIs paid so far'), '36'); await user.type(screen.getByLabelText('Part-payment'), '200000')
+  const badges = screen.getAllByText('Saves more')
+  expect(badges).toHaveLength(1)
+  const card = badges[0].closest('label')!
+  expect(within(card).getByRole('radio')).toBe(screen.getByRole('radio', { name:'Finish sooner' }))
+})
+test('tenure chips show which is pressed and set the value', async () => {
+  const user = userEvent.setup(); render(<App />)
+  expect(screen.getByRole('button', { name:'20y' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name:'10y' }))
+  expect(screen.getByLabelText('Loan tenure')).toHaveValue('10')
+  expect(screen.getByRole('button', { name:'10y' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name:'20y' })).toHaveAttribute('aria-pressed', 'false')
+})
+test('moving a slider updates the field', () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText('Loan amount slider'), { target:{ value:'5000000' } })
+  expect(screen.getByLabelText('Loan amount')).toHaveValue('50,00,000')
+  fireEvent.change(screen.getByLabelText('Interest rate slider'), { target:{ value:'12' } })
+  expect(screen.getByLabelText('Interest rate')).toHaveValue('12')
+})
+test('an invalid input is described by its error', async () => {
+  const user = userEvent.setup(); render(<App />)
+  const amount = screen.getByLabelText('Loan amount')
+  expect(amount).not.toHaveAttribute('aria-describedby')
+  await user.clear(amount); await user.tab()
+  const id = amount.getAttribute('aria-describedby')!
+  expect(document.getElementById(id)).toHaveTextContent('Enter a loan amount')
+})
+test('the invalid state shows an empty EMI placeholder', async () => {
+  const user = userEvent.setup(); render(<App />)
+  await user.clear(screen.getByLabelText('Interest rate')); await user.tab()
+  expect(screen.getByRole('region', { name:'Result' })).toHaveTextContent('₹ —')
 })

@@ -1,6 +1,6 @@
-import { useMemo, type ChangeEvent, type CSSProperties, type ReactNode } from 'react'
+import { type ChangeEvent, type CSSProperties, type ReactNode } from 'react'
 import { amountInWords, groupIn, inr } from '../lib/format'
-import { validateLoan, type Field } from '../lib/validation'
+import type { Field } from '../lib/validation'
 import type { CalculatorModel, Option } from '../state/useLoanCalculator'
 
 interface Props { model: CalculatorModel }
@@ -68,7 +68,7 @@ function ModeCard({ value, title, checked, option, lines, onPick }: {
 
 export default function LoanForm({ model }: Props) {
   const { values, visibleErrors: err, warning, result, mode } = model
-  const v = useMemo(() => validateLoan(values), [values])
+  const v = model.validation
   const yrs = values.unit === 'years'
   const baseOk = !v.errors.amount && !v.errors.rate && !v.errors.tenure
 
@@ -81,12 +81,11 @@ export default function LoanForm({ model }: Props) {
   const chips = yrs ? [5, 10, 15, 20, 30] : [12, 36, 60, 120, 240]
 
   const showWarn = !err.rate && !!warning
-  const preNum = Number(values.pre.replace(/,/g, '')) || 0
   const balanceHint = baseOk && !v.errors.paid ? 'Balance today ' + inr(v.B) : ''
   const fs = result?.finishSooner
   const le = result?.lowerEmi
 
-  const input = (f: Field) => ({
+  const input = (f: Field, ...notes: (string | false)[]) => ({
     id: `f-${f}`,
     type: 'text',
     autoComplete: 'off',
@@ -94,6 +93,7 @@ export default function LoanForm({ model }: Props) {
     onChange: (e: ChangeEvent<HTMLInputElement>) => model.setField(f, e.target.value),
     onBlur: () => model.touch(f),
     'aria-invalid': !!err[f],
+    'aria-describedby': ids(!!err[f] && `f-${f}-err`, ...notes),
   })
 
   return (
@@ -113,7 +113,7 @@ export default function LoanForm({ model }: Props) {
         <FieldHead field="amount" label="Loan amount" hint={v.P > 0 ? amountInWords(v.P) : 'Up to ₹100 crore'} />
         <div className="box" data-invalid={!!err.amount}>
           <span aria-hidden="true" className="box-prefix">₹</span>
-          <input {...input('amount')} inputMode="numeric" enterKeyHint="next" aria-describedby="f-amount-err" />
+          <input {...input('amount')} inputMode="numeric" enterKeyHint="next" />
         </div>
         <input type="range" className="range" min={AMOUNT_MIN} max={AMOUNT_MAX} step={50000} value={amountVal}
           onChange={e => model.setFromControl('amount', Number(e.target.value))}
@@ -125,7 +125,7 @@ export default function LoanForm({ model }: Props) {
       <div className="tile" data-invalid={!!err.rate}>
         <FieldHead field="rate" label="Interest rate" hint="Per year, reducing balance" />
         <div className="box" data-invalid={!!err.rate} data-warn={showWarn}>
-          <input {...input('rate')} inputMode="decimal" enterKeyHint="next" aria-describedby="f-rate-err" />
+          <input {...input('rate', showWarn && 'f-rate-warn')} inputMode="decimal" enterKeyHint="next" />
           <span aria-hidden="true" className="box-suffix">% p.a.</span>
         </div>
         <input type="range" className="range" min={RATE_MIN} max={RATE_MAX} step={0.05} value={rateVal}
@@ -133,14 +133,14 @@ export default function LoanForm({ model }: Props) {
           aria-label="Interest rate slider" style={fill(pct(rateVal, RATE_MIN, RATE_MAX))} />
         <div aria-hidden="true" className="range-ends"><span>1%</span><span>30%</span></div>
         <FieldError field="rate" text={err.rate} />
-        {showWarn ? <p id="f-rate-err" className="msg msg-warn"><WarnIcon />{warning}</p> : null}
+        {showWarn ? <p id="f-rate-warn" className="msg msg-warn"><WarnIcon />{warning}</p> : null}
       </div>
 
       <div className="tile" data-invalid={!!err.tenure}>
         <FieldHead field="tenure" label="Loan tenure" hint={!v.errors.tenure && v.n ? groupIn(v.n) + ' monthly EMIs' : ''} />
         <div className="row-wrap">
           <div className="box box-grow" data-invalid={!!err.tenure}>
-            <input {...input('tenure')} inputMode="numeric" enterKeyHint="done" aria-describedby="f-tenure-err" />
+            <input {...input('tenure')} inputMode="numeric" enterKeyHint="done" />
             <span aria-hidden="true" className="box-suffix">{yrs ? 'years' : 'months'}</span>
           </div>
           <div className="seg" role="group" aria-label="Tenure unit">
@@ -182,8 +182,7 @@ export default function LoanForm({ model }: Props) {
             <div className="field">
               <FieldHead field="paid" label="EMIs paid so far" hint={v.n && !v.errors.tenure ? 'of ' + groupIn(v.n) + ' EMIs' : ''} />
               <div className="box" data-invalid={!!err.paid}>
-                <input {...input('paid')} inputMode="numeric" enterKeyHint="next" placeholder="0"
-                  aria-describedby={ids('f-paid-err', !!balanceHint && 'f-paid-bal')} />
+                <input {...input('paid', !!balanceHint && 'f-paid-bal')} inputMode="numeric" enterKeyHint="next" placeholder="0" />
                 <span aria-hidden="true" className="box-suffix">EMIs</span>
               </div>
               <input type="range" className="range" min={0} max={paidMax} step={1} value={paidVal}
@@ -194,11 +193,10 @@ export default function LoanForm({ model }: Props) {
             </div>
 
             <div className="field">
-              <FieldHead field="pre" label="Part-payment" hint={preNum > 0 ? amountInWords(preNum) : 'Optional'} />
+              <FieldHead field="pre" label="Part-payment" hint={v.pre > 0 ? amountInWords(v.pre) : 'Optional'} />
               <div className="box" data-invalid={!!err.pre}>
                 <span aria-hidden="true" className="box-prefix">₹</span>
-                <input {...input('pre')} inputMode="numeric" enterKeyHint="done" placeholder="0"
-                  aria-describedby="f-pre-err f-pre-note" />
+                <input {...input('pre', 'f-pre-note')} inputMode="numeric" enterKeyHint="done" placeholder="0" />
               </div>
               <p id="f-pre-note" className="field-note">
                 A one-time lump sum paid now, after your latest EMI. Check your lender’s part-payment rules and any fees.

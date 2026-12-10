@@ -60,7 +60,7 @@ export default function ResultPanel({ model }: Props) {
         </div>
       ) : (
         <div className="res-body">
-          <div role="status" className="invalid">
+          <div className="invalid">
             <div className="invalid-head">
               <span aria-hidden="true" className="invalid-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M12 11h0M14 11h2M8 15h2M12 15h0M14 15h2" /></svg>

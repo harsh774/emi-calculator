@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { groupIn, inr } from '../lib/format'
 import { cleanAmount, cleanCount, cleanRate, cleanTenure } from '../lib/input'
 import { simulateLoan, type LoanSimulation, type PrepayMode } from '../lib/loan'
-import { validateLoan, type Field, type FormValues } from '../lib/validation'
+import { validateLoan, type Field, type FormValues, type Validation } from '../lib/validation'
 
 export interface ErrorItem { field: Field; label: string; text: string }
 export interface Option { emi: number; saves: number; sooner: number; best: boolean }
@@ -13,6 +13,7 @@ export interface Result {
 }
 export interface CalculatorModel {
   values: FormValues; mode: PrepayMode
+  validation: Validation
   visibleErrors: Partial<Record<Field, string>>
   errorList: ErrorItem[]
   warning: string; result: Result | null; barLabel: string
@@ -121,7 +122,7 @@ export function useLoanCalculator(initial?: Partial<FormValues>): CalculatorMode
     : 'Fix ' + errorList.length + (errorList.length > 1 ? ' fields' : ' field') + ' to see your EMI'
 
   return {
-    values, mode, visibleErrors, errorList, warning: validation.warning, result, barLabel,
+    values, mode, validation, visibleErrors, errorList, warning: validation.warning, result, barLabel,
     setField, touch, setFromControl, setUnit, setExisting, setMode, reset,
   }
 }
