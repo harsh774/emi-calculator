@@ -248,6 +248,10 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1088px;
+  margin: 24px auto 0;
   padding: 24px 4px 0;
   border-top: 1px solid var(--line, #d5dce7);
 }
@@ -268,6 +272,10 @@
   }
 }
 @media (min-width: 900px) {
+  .shell-footer {
+    width: calc(100% - 48px);
+    max-width: 1072px;
+  }
   .shell-header-inner {
     padding: 48px 24px 136px;
   }
@@ -296,4 +304,10 @@
   .shell-other-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+.shell-failed-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }

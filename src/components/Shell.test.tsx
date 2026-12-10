@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import Header from './Header'
 import Footer from './Footer'
 import AppErrorBoundary from './AppErrorBoundary'
 
 describe('shell', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   test('header, footer and brand', () => {
     render(
       <>
@@ -29,9 +31,9 @@ describe('shell', () => {
       </AppErrorBoundary>,
     )
     expect(screen.getByRole('heading', { name: 'We couldn’t load the calculator' })).toBeInTheDocument()
-    expect(
-      screen.getAllByRole('link', { name: /Calculator|Depreciation|Eligibility|Interest|Returns/ }).length,
-    ).toBeGreaterThanOrEqual(4)
+    for (const name of ['Car Depreciation', 'Loan Eligibility', 'Credit Card Interest', 'Fixed Deposit Returns']) {
+      expect(screen.getByRole('link', { name: new RegExp(name) })).toBeInTheDocument()
+    }
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See all calculators' })).toBeInTheDocument()
   })
