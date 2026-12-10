@@ -1,0 +1,299 @@
+.shell-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #eef2f8;
+  font-family: var(--font-body, 'Open Sans', sans-serif);
+  color: var(--ink, #0f1b2d);
+  padding-bottom: 40px;
+}
+
+.shell-header {
+  position: relative;
+  background: var(--navy, #1d4a93);
+  color: #fff;
+  overflow: hidden;
+}
+.shell-header-orb {
+  position: absolute;
+  top: -140px;
+  right: -80px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+.shell-header-inner {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 112px;
+  box-sizing: border-box;
+}
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 20px;
+  color: #fff;
+  text-decoration: none;
+}
+.shell-brand-name {
+  font: 700 22px/1 var(--font-head, 'Poppins', sans-serif);
+  letter-spacing: -0.01em;
+}
+.shell-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: #c9d6ee;
+}
+.shell-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9d6ee;
+  text-decoration: none;
+}
+.shell-crumbs a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.shell-crumbs [aria-current='page'] {
+  color: #fff;
+}
+.shell-eyebrow {
+  margin: 16px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7ee0a6;
+}
+.shell-title {
+  margin: 0;
+  font: 700 32px/1.15 var(--font-head, 'Poppins', sans-serif);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.shell-lede {
+  margin: 16px 0 0;
+  max-width: 640px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #dce5f5;
+}
+
+.shell-main {
+  position: relative;
+  max-width: 1120px;
+  margin: -72px auto 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.shell-card {
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 20px 50px rgba(18, 48, 94, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-card, 20px);
+  box-sizing: border-box;
+}
+
+.shell-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 40px 20px;
+}
+.shell-failed-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fbe9e7;
+  color: #b3261e;
+}
+.shell-failed h2 {
+  margin: 6px 0 0;
+  font: 700 22px/1.3 var(--font-head, 'Poppins', sans-serif);
+  color: var(--navy-deep, #12305e);
+}
+.shell-failed p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted, #4f5b6d);
+}
+.shell-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 10px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--navy, #1d4a93);
+  color: #fff;
+  font: 600 15px var(--font-body, 'Open Sans', sans-serif);
+  cursor: pointer;
+}
+.shell-retry:hover {
+  background: var(--navy-deep, #12305e);
+}
+.shell-retry:focus-visible,
+.shell-oc:focus-visible,
+.shell-other-all:focus-visible,
+.shell-brand:focus-visible,
+.shell-crumbs a:focus-visible {
+  outline: 3px solid #7ee0a6;
+  outline-offset: 2px;
+}
+
+.shell-other {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.shell-other-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.shell-other-head h2 {
+  margin: 0;
+  font: 700 20px/1.3 var(--font-head, 'Poppins', sans-serif);
+  color: var(--navy-deep, #12305e);
+}
+.shell-other-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted, #4f5b6d);
+}
+.shell-other-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e4e9a;
+}
+.shell-other-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.shell-oc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #d5dce7);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink, #0f1b2d);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.shell-oc:hover {
+  border-color: #1e4e9a;
+  box-shadow: 0 8px 22px rgba(18, 48, 94, 0.1);
+}
+.shell-oc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.shell-oc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+.shell-oc-row svg {
+  flex: none;
+}
+.shell-oc-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted, #4f5b6d);
+}
+
+.shell-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 4px 0;
+  border-top: 1px solid var(--line, #d5dce7);
+}
+.shell-footer p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #4f5b6d);
+  overflow-wrap: anywhere;
+}
+.shell-footer b {
+  color: var(--ink, #0f1b2d);
+}
+
+@media (min-width: 640px) {
+  .shell-other-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .shell-header-inner {
+    padding: 48px 24px 136px;
+  }
+  .shell-brand {
+    margin-bottom: 28px;
+  }
+  .shell-title {
+    font-size: 52px;
+  }
+  .shell-lede {
+    font-size: 18px;
+  }
+  .shell-main {
+    margin-top: -96px;
+    padding: 0 24px;
+  }
+  .shell-failed {
+    padding: 56px 32px;
+  }
+  .shell-failed h2 {
+    font-size: 26px;
+  }
+  .shell-other {
+    padding: 28px 32px;
+  }
+  .shell-other-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
