@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import BreakdownSheet from './components/BreakdownSheet'
@@ -9,6 +9,8 @@ import { ProgressChart } from './components/ProgressChart'
 import ResultPanel from './components/ResultPanel'
 import { Schedule } from './components/Schedule'
 import { useOnline } from './hooks/useOnline'
+import { useReportDownload } from './hooks/useReportDownload'
+import { buildReportData } from './pdf/reportData'
 import { useLoanCalculator } from './state/useLoanCalculator'
 import './styles/app.css'
 import './styles/mobile.css'
@@ -17,6 +19,12 @@ export default function App() {
   const model = useLoanCalculator()
   const online = useOnline()
   const result = model.result
+  const { values, mode } = model
+  const buildReport = useCallback(
+    () => (result ? buildReportData(values, result, mode, new Date()) : null),
+    [values, result, mode],
+  )
+  const report = useReportDownload(buildReport)
   const [sheetOpen, setSheetOpen] = useState(false)
   const barBtn = useRef<HTMLButtonElement>(null)
   const closeSheet = () => { setSheetOpen(false); barBtn.current?.focus() }
@@ -50,7 +58,7 @@ export default function App() {
         )}
         <div id="schedule">
           {result ? (
-            <Schedule rows={result.sim.rows} hasPre={result.hasPre} online={online} onDownload={() => {}} />
+            <Schedule rows={result.sim.rows} hasPre={result.hasPre} online={online} onDownload={report.start} busy={report.busy} error={report.error} />
           ) : (
             <p className="glass page-placeholder">The schedule appears once your loan details are valid.</p>
           )}

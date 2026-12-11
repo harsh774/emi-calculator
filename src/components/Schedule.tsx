@@ -8,11 +8,13 @@ interface Props {
   hasPre: boolean
   online: boolean
   onDownload: () => void
+  busy?: boolean
+  error?: string | null
 }
 
 const FIRST = 5
 
-export function Schedule({ rows, hasPre, online, onDownload }: Props) {
+export function Schedule({ rows, hasPre, online, onDownload, busy = false, error = null }: Props) {
   const [expanded, setExpanded] = useState(false)
   const canExpand = rows.length > FIRST
   const shown = expanded ? rows : rows.slice(0, FIRST)
@@ -26,12 +28,13 @@ export function Schedule({ rows, hasPre, online, onDownload }: Props) {
           <p>Early EMIs are mostly interest. As the balance falls, more of each payment goes to principal.</p>
         </div>
         <div className="sch-dl">
-          <button type="button" className="sch-btn" disabled={!online} onClick={onDownload} aria-describedby={online ? undefined : 'dl-note'}>
+          <button type="button" className="sch-btn" disabled={!online || busy} aria-busy={busy ? true : undefined} onClick={onDownload} aria-describedby={online ? undefined : 'dl-note'}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
             </svg>
-            Download PDF
+            {busy ? 'Preparing PDF…' : 'Download PDF'}
           </button>
+          {error && <span role="alert" className="sch-note sch-error">{error}</span>}
           {!online && <span id="dl-note" className="sch-note">Available when you are online</span>}
         </div>
       </div>
