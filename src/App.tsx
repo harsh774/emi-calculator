@@ -31,6 +31,7 @@ export default function App() {
   const toSchedule = () => {
     setSheetOpen(false)
     document.getElementById('schedule')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    document.getElementById('sch-h')?.focus({ preventScroll: true })
   }
   const fixNow = () => {
     const first = model.errorList[0]

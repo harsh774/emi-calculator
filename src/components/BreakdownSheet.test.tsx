@@ -40,4 +40,5 @@ test('schedule button closes the sheet', async () => {
   await user.click(screen.getByRole('button', { name:'Breakdown' }))
   await user.click(screen.getByRole('button', { name:'See year-by-year schedule' }))
   expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('heading', { name:'Repayment schedule' })).toHaveFocus()
 })

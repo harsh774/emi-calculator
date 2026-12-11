@@ -24,7 +24,7 @@ export function Schedule({ rows, hasPre, online, onDownload, busy = false, error
     <section aria-labelledby="sch-h" className="glass schedule">
       <div className="sch-head">
         <div className="sch-intro">
-          <h2 id="sch-h">Repayment schedule</h2>
+          <h2 id="sch-h" tabIndex={-1}>Repayment schedule</h2>
           <p>Early EMIs are mostly interest. As the balance falls, more of each payment goes to principal.</p>
         </div>
         <div className="sch-dl">
