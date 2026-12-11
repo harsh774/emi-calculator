@@ -12,6 +12,9 @@ const C = {
   green: '#187A44', greenDark: '#145C35', greenSoft: '#E6F4EC', amber: '#E39A2D',
   line: '#D5DCE7', grid: '#E3E8F0', tint: '#EEF3FB', grey: '#6B7686',
 }
+// Schedule rows: 12pt text at a fixed line height, plus the row rule.
+const ROW_LINE = 13.8
+const ROW_RULE = 0.75
 const REG = 'Helvetica'
 const BOLD = 'Helvetica-Bold'
 
@@ -95,7 +98,7 @@ function Chart({ data }: { data: ReportData }) {
   const c = data.chart
   const left = 52, w = CONTENT_W - left - 8, h = 150
   const pill = (text: string, pct: number, bg: string, fg: string) => {
-    const pw = text.length * 6.6 + 12
+    const pw = text.length * 7.4 + 14
     const x = Math.min(Math.max((pct / 100) * w - pw / 2, 0), w - pw)
     return (
       <View style={{ position: 'absolute', top: 3, left: left + x, width: pw, paddingVertical: 1, borderRadius: 8, backgroundColor: bg }}>
@@ -243,38 +246,41 @@ function SummaryPage({ data }: { data: ReportData }) {
 }
 
 function SchedulePage({ data }: { data: ReportData }) {
-  // Squeeze row padding so even a 40-year schedule fits on one page at 12pt.
-  const avail = 590
+  // Squeeze row padding so even a 40-year schedule (42 rows with header and total)
+  // fits on one page at 12pt. Space below the lead line: 842 - 36 top - 56 bottom
+  // - ~90 for header, title and lead = ~660pt; 640 leaves a margin.
+  const avail = 640
   const rowH = avail / (data.rows.length + 2)
-  const pad = Math.max(0.5, Math.min(4.5, (rowH - 14.5) / 2))
+  const pad = Math.max(0, Math.min(4.5, (rowH - ROW_LINE - ROW_RULE) / 2))
   const cols = ['32%', '17%', '17%', '17%', '17%']
-  const cell = (i: number) => (i === 0 ? { width: cols[0], paddingHorizontal: 6 } : [s.td, { width: cols[i] }])
+  const lh = { fontSize: 12, lineHeight: ROW_LINE / 12 }
+  const cell = (i: number) => (i === 0 ? [lh, { width: cols[0], paddingHorizontal: 6 }] : [s.td, lh, { width: cols[i] }])
   return (
-    <Page size="A4" style={s.page}>
+    <Page size="A4" style={[s.page, { paddingBottom: 56 }]}>
       <Header date={data.generatedOn} />
       <Text style={[s.h1, { fontSize: 18 }]}>Repayment schedule</Text>
       <Text style={s.lead}>{data.scheduleNote}</Text>
       <View style={{ marginTop: 10 }}>
         <View style={[s.thead, { paddingVertical: pad }]}>
           {['Year', 'Principal', 'Interest', 'Total paid', 'Balance'].map((h, i) => (
-            <Text key={h} style={[s.th, { width: cols[i], textAlign: i ? 'right' : 'left' }]}>{h}</Text>
+            <Text key={h} style={[s.th, lh, { width: cols[i], textAlign: i ? 'right' : 'left' }]}>{h}</Text>
           ))}
         </View>
         {data.rows.map((r, i) => (
           <View key={i} style={[s.tr, { paddingVertical: pad }, i === data.rows.length - 1 ? { borderBottomWidth: 0 } : {}]} wrap={false}>
-            <Text style={[cell(0), { fontFamily: BOLD }]}>{r.year}</Text>
+            <Text style={[...cell(0), { fontFamily: BOLD }]}>{r.year}</Text>
             <Text style={cell(1)}>{r.principal}</Text>
             <Text style={cell(2)}>{r.interest}</Text>
             <Text style={cell(3)}>{r.total}</Text>
-            <Text style={[cell(4), { fontFamily: BOLD }]}>{r.balance}</Text>
+            <Text style={[...cell(4), { fontFamily: BOLD }]}>{r.balance}</Text>
           </View>
         ))}
         <View style={[s.tfoot, { paddingVertical: pad }]}>
-          <Text style={[cell(0), { fontFamily: BOLD }]}>Total</Text>
-          <Text style={[cell(1), { fontFamily: BOLD }]}>{data.totals.principal}</Text>
-          <Text style={[cell(2), { fontFamily: BOLD }]}>{data.totals.interest}</Text>
-          <Text style={[cell(3), { fontFamily: BOLD }]}>{data.totals.total}</Text>
-          <Text style={[cell(4), { fontFamily: BOLD }]}>Rs. 0</Text>
+          <Text style={[...cell(0), { fontFamily: BOLD }]}>Total</Text>
+          <Text style={[...cell(1), { fontFamily: BOLD }]}>{data.totals.principal}</Text>
+          <Text style={[...cell(2), { fontFamily: BOLD }]}>{data.totals.interest}</Text>
+          <Text style={[...cell(3), { fontFamily: BOLD }]}>{data.totals.total}</Text>
+          <Text style={[...cell(4), { fontFamily: BOLD }]}>Rs. 0</Text>
         </View>
       </View>
       <Footer page={2} />

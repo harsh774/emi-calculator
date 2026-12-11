@@ -70,7 +70,7 @@ export function buildReportData(values: FormValues, result: Result, mode: Prepay
 
   const preYear = pre > 0 ? Math.max(1, Math.ceil(k / 12)) : 0
   const rows = sim.rows.map((r, i) => ({
-    year: r.year + (i + 1 === preYear ? ' · incl. ' + pdfMoney(pre) + ' part-payment' : ''),
+    year: r.year + (i + 1 === preYear ? '*' : ''),
     principal: pdfMoney(r.principal), interest: pdfMoney(r.interest), total: pdfMoney(r.total), balance: pdfMoney(r.balance),
   }))
 
@@ -90,13 +90,10 @@ export function buildReportData(values: FormValues, result: Result, mode: Prepay
       ]
     : null
 
-  let scheduleNote: string
-  if (hasPre) {
-    scheduleNote = 'Year by year, with the ' + pdfMoney(pre) + ' part-payment after EMI ' + groupIn(k) + ' and ' +
-      (mode === 'emi' ? 'the EMI lowered to ' + pdfMoney(sim.emi) : 'the EMI kept at ' + pdfMoney(sim.emi)) + '.'
-  } else {
-    scheduleNote = 'Year by year, at ' + pdfMoney(sim.emi) + ' a month for ' + groupIn(n) + ' EMIs.'
-  }
+  // Kept to one line: the part-payment year is marked with * in the table.
+  const scheduleNote = hasPre
+    ? 'Year by year. *Includes the ' + pdfMoney(pre) + ' part-payment after EMI ' + groupIn(k) + '.'
+    : 'Year by year, at ' + pdfMoney(sim.emi) + ' a month for ' + groupIn(n) + ' EMIs.'
 
   return {
     generatedOn: reportDate(today),

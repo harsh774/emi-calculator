@@ -26,7 +26,8 @@ test('existing-loan report', () => {
   expect(d.inputs[0]).toEqual({ label: 'Loan amount', value: 'Rs. 25,00,000', sub: 'Rs. 25 lakh' })
   expect(d.inputs[3]).toEqual({ label: 'EMIs paid', value: '36 of 240', sub: 'Part-payment Rs. 2,00,000' })
   expect(d.summary).toBe('170 EMIs left after the part-payment. Your loan now ends at 17y 2m, 34 EMIs sooner.')
-  expect(d.rows[2].year).toBe('Year 3 · incl. Rs. 2,00,000 part-payment')
+  expect(d.rows[2].year).toBe('Year 3*')
+  expect(d.scheduleNote).toBe('Year by year. *Includes the Rs. 2,00,000 part-payment after EMI 36.')
   expect(d.principalPct).toBe(54)
 })
 
