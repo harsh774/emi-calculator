@@ -1,4 +1,5 @@
 import type { CalculatorModel } from '../state/useLoanCalculator'
+import EmiAnnouncer from './EmiAnnouncer'
 import ErrorSummary from './ErrorSummary'
 import ResultSummary from './ResultSummary'
 
@@ -7,7 +8,9 @@ interface Props { model: CalculatorModel }
 export default function ResultPanel({ model }: Props) {
   const { result } = model
   return (
-    <section className="res" aria-label="Result" aria-live="polite">
+    <>
+    <EmiAnnouncer model={model} />
+    <section className="res" aria-label="Result">
       <div aria-hidden="true" className="res-ring res-ring-lg" />
       <div aria-hidden="true" className="res-ring res-ring-sm" />
       {result ? (
@@ -35,5 +38,6 @@ export default function ResultPanel({ model }: Props) {
         </div>
       )}
     </section>
+    </>
   )
 }
