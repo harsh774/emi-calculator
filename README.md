@@ -57,7 +57,7 @@ Other scripts:
 - `src/lib` has the loan maths, validation, input cleaning, formatting and chart data. No React in here.
 - `src/state` has the hook that ties the form, validation and simulation together.
 - `src/components` has the UI: form, results, chart, schedule, breakdown sheet, header and footer.
-- `src/hooks` has the online/offline hook.
+- `src/hooks` has the online/offline hook and `useReportDownload`.
 - `src/pdf` builds the PDF report with `@react-pdf/renderer`.
 - `src/styles` has the CSS.
 
