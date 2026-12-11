@@ -2,6 +2,8 @@
 
 A loan EMI calculator built with Vite, React and TypeScript. Enter an amount, rate and tenure and it shows the monthly EMI, total interest and total payable. Amounts are in rupees. Everything is worked out in the browser, so nothing leaves your device.
 
+Live: https://harsh774.github.io/emi-calculator/
+
 ## What it does
 
 - Amount, interest rate and tenure inputs (in years or months), with inline validation.
@@ -51,6 +53,8 @@ Other scripts:
 - `npm run lint` runs ESLint.
 - `npm run build` type-checks and builds to `dist/`.
 - `npm run preview` serves the production build locally.
+
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`, which runs the tests and the build first.
 
 ## Architecture
 
