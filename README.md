@@ -52,14 +52,74 @@ Other scripts:
 - `npm run build` type-checks and builds to `dist/`.
 - `npm run preview` serves the production build locally.
 
-## Layout
+## Architecture
 
-- `src/lib` has the loan maths, validation, input cleaning, formatting and chart data. No React in here.
-- `src/state` has the hook that ties the form, validation and simulation together.
-- `src/components` has the UI: form, results, chart, schedule, breakdown sheet, header and footer.
-- `src/hooks` has the online/offline hook and `useReportDownload`.
-- `src/pdf` builds the PDF report with `@react-pdf/renderer`.
-- `src/styles` has the CSS.
+It's a single-page React app with no backend. The code is split into layers, and each layer only depends on the ones below it:
+
+```
+ components/  (UI, plain CSS)        pdf/  (report, loaded on demand)
+        \                              /
+         state/useLoanCalculator  (one hook owns the form)
+                       |
+         lib/  (pure TypeScript: maths, validation, formatting)
+```
+
+### Data flow
+
+1. The user types into `LoanForm`. Each keystroke goes through a cleaner in `lib/input.ts` (strips stray characters, keeps the value as a string) and into the hook's state.
+2. `useLoanCalculator` runs `validateLoan` on the raw strings. If they pass, `deriveResult` calls `simulateLoan`, which builds the EMI, totals, yearly rows and chart points in one pass. The result is memoised, so it only recalculates when the inputs or the part-payment mode change.
+3. Components read from the same `CalculatorModel`: the result panel, the chart, the schedule, the phone bar and sheet, and the PDF. Every figure comes from one simulation, so they can't drift apart.
+4. Errors only show once a field has been touched, and the error summary links each one back to its field.
+
+### Folders
+
+```
+src/
+  lib/          pure functions, no React
+    loan.ts         annuity, balanceAfter, simulateLoan (incl. part-payment)
+    validation.ts   validateLoan: limits and error copy
+    input.ts        cleanAmount, cleanRate, cleanTenure, cleanCount
+    format.ts       inr, groupIn, amountInWords, shortInr (en-IN)
+    chart.ts        chartModel: scales, ticks and paths for the SVG chart
+  state/
+    useLoanCalculator.ts   form state, validation, derived result, setters
+  components/   UI pieces
+    LoanForm, ErrorSummary          inputs, sliders, chips, part-payment
+    ResultPanel, ResultSummary      EMI card and principal/interest split
+    ProgressChart                   SVG balance-vs-paid chart with a scrubber
+    Schedule                        yearly table (cards on phones)
+    MobileEmiBar, BreakdownSheet    sticky phone bar and bottom sheet
+    EmiAnnouncer                    one quiet live region for screen readers
+    Header, Footer, Logo, OfflineBanner, OtherCalculators
+    AppErrorBoundary                fallback screen if rendering fails
+  hooks/
+    useOnline.ts           tracks navigator.onLine
+    useReportDownload.ts   busy/error state around the PDF download
+  pdf/
+    reportData.ts      turns the result into plain report data
+    EmiReport.tsx      2-page A4 layout with @react-pdf/renderer
+    downloadReport.ts  renders to a blob and triggers the download
+  styles/       app.css (tokens and layout), chart, schedule, mobile, shell
+  App.tsx       puts the page together
+  main.tsx      mounts App inside the error boundary
+```
+
+### Decisions
+
+- **No state library.** One hook holds everything the page needs. Context or Redux would add moving parts without solving a real problem here.
+- **Maths kept out of React.** `lib/` is plain functions, which makes it easy to unit test and reuse (the PDF uses the same simulation as the screen).
+- **Values stay strings until validation.** That keeps the inputs honest. Half-typed values like `8.` or an empty field don't get coerced to numbers behind the user's back.
+- **The PDF is lazy-loaded.** `@react-pdf/renderer` is about 1.3 MB, so it sits in its own chunk and is only fetched when someone clicks Download. The first load stays around 180 kB of JS.
+- **Offline first by nature.** Nothing is fetched at runtime, so the calculator works without a connection. Only the PDF download, which needs its chunk, is disabled while offline.
+- **Accessibility.** Real labels and fieldsets, errors tied to inputs with `aria-describedby`, focus trapped in the phone sheet, 44px touch targets, and reduced-motion support.
+
+### Testing
+
+Vitest with Testing Library in jsdom. The tests cover:
+- the maths and validation;
+- the hook;
+- each component's behaviour (keyboard, focus, error states, offline);
+- PDF rendering, which checks the real output is a 2-page PDF for small and very large loans.
 
 ## Disclaimer
 
