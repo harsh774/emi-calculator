@@ -43,3 +43,23 @@ test('a 40-year existing loan with a part-payment fits in finish-sooner mode', a
   const out = await render(long, 'tenure')
   expect(out.match(/\/Type \/Page\b/g)).toHaveLength(2)
 }, 30000)
+
+const big = (amount: string, tenure: string): FormValues => ({ ...ex, amount, tenure, existing: false, paid: '', pre: '' })
+const pages = (out: string) => out.match(/\/Type \/Page\b/g)
+
+test('2 crore over 30 years stays on 2 pages', async () => {
+  expect(pages(await render(big('2,00,00,000', '30')))).toHaveLength(2)
+}, 30000)
+
+test('2 crore over 40 years stays on 2 pages', async () => {
+  expect(pages(await render(big('2,00,00,000', '40')))).toHaveLength(2)
+}, 30000)
+
+test('100 crore over 40 years at 50% stays on 2 pages', async () => {
+  expect(pages(await render({ ...big('1,00,00,00,000', '40'), rate: '50' }))).toHaveLength(2)
+}, 30000)
+
+test('100 crore, 40 years, with a part-payment in lower-EMI mode stays on 2 pages', async () => {
+  const v = { ...ex, amount: '1,00,00,00,000', tenure: '40', pre: '10,00,00,000' }
+  expect(pages(await render(v, 'emi'))).toHaveLength(2)
+}, 30000)

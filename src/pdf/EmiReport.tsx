@@ -29,7 +29,7 @@ const s = StyleSheet.create({
   h2: { fontFamily: BOLD, fontSize: 14, color: C.navy },
   lead: { marginTop: 4, color: C.muted },
   cards: { flexDirection: 'row', marginTop: 14 },
-  card: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 0.75, borderColor: C.line, borderRadius: 7.5 },
+  card: { flex: 1, paddingVertical: 7, paddingHorizontal: 6, borderWidth: 0.75, borderColor: C.line, borderRadius: 7.5 },
   cardValue: { fontFamily: BOLD, fontSize: 13, marginTop: 2 },
   hero: { flexDirection: 'row', marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, backgroundColor: C.tint, borderWidth: 0.75, borderColor: C.line },
   kicker: { fontFamily: BOLD, fontSize: 12, letterSpacing: 1.2, color: C.navy },
@@ -170,7 +170,7 @@ function SummaryPage({ data }: { data: ReportData }) {
         <View style={{ flex: 1, paddingRight: 12 }}>
           <Text style={s.kicker}>MONTHLY EMI</Text>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 3 }}>
-            <Text style={s.emi}>{data.emi}</Text>
+            <Text style={[s.emi, data.emi.length > 13 ? { fontSize: 22 } : {}]}>{data.emi}</Text>
             <Text style={{ fontFamily: BOLD, marginLeft: 4, marginBottom: 4 }}>/ month</Text>
           </View>
           <Text style={{ marginTop: 4, lineHeight: 1.4 }}>{data.summary}</Text>
@@ -252,9 +252,9 @@ function SchedulePage({ data }: { data: ReportData }) {
   const avail = 640
   const rowH = avail / (data.rows.length + 2)
   const pad = Math.max(0, Math.min(4.5, (rowH - ROW_LINE - ROW_RULE) / 2))
-  const cols = ['32%', '17%', '17%', '17%', '17%']
+  const cols = ['24%', '19%', '19%', '19%', '19%']
   const lh = { fontSize: 12, lineHeight: ROW_LINE / 12 }
-  const cell = (i: number) => (i === 0 ? [lh, { width: cols[0], paddingHorizontal: 6 }] : [s.td, lh, { width: cols[i] }])
+  const cell = (i: number) => (i === 0 ? [lh, { width: cols[0], paddingHorizontal: 6 }] : [s.td, lh, { width: cols[i], paddingHorizontal: 4 }])
   return (
     <Page size="A4" style={[s.page, { paddingBottom: 56 }]}>
       <Header date={data.generatedOn} />
@@ -262,8 +262,8 @@ function SchedulePage({ data }: { data: ReportData }) {
       <Text style={s.lead}>{data.scheduleNote}</Text>
       <View style={{ marginTop: 10 }}>
         <View style={[s.thead, { paddingVertical: pad }]}>
-          {['Year', 'Principal', 'Interest', 'Total paid', 'Balance'].map((h, i) => (
-            <Text key={h} style={[s.th, lh, { width: cols[i], textAlign: i ? 'right' : 'left' }]}>{h}</Text>
+          {['Year', 'Principal (Rs.)', 'Interest (Rs.)', 'Total paid (Rs.)', 'Balance (Rs.)'].map((h, i) => (
+            <Text key={h} style={[s.th, lh, { width: cols[i], textAlign: i ? 'right' : 'left' }, i ? { paddingHorizontal: 4 } : {}]}>{h}</Text>
           ))}
         </View>
         {data.rows.map((r, i) => (
@@ -280,7 +280,7 @@ function SchedulePage({ data }: { data: ReportData }) {
           <Text style={[...cell(1), { fontFamily: BOLD }]}>{data.totals.principal}</Text>
           <Text style={[...cell(2), { fontFamily: BOLD }]}>{data.totals.interest}</Text>
           <Text style={[...cell(3), { fontFamily: BOLD }]}>{data.totals.total}</Text>
-          <Text style={[...cell(4), { fontFamily: BOLD }]}>Rs. 0</Text>
+          <Text style={[...cell(4), { fontFamily: BOLD }]}>0</Text>
         </View>
       </View>
       <Footer page={2} />

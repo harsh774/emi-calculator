@@ -22,6 +22,9 @@ export function pdfMoney(n: number): string {
   return 'Rs. ' + groupIn(Math.round(n))
 }
 
+// Schedule cells carry no unit: the table headers say "(Rs.)", which keeps wide figures on one line.
+export const num = (n: number): string => groupIn(Math.round(n))
+
 const noRupee = (s: string): string => s.replace(/₹/g, 'Rs. ')
 
 export function reportDate(d: Date): string {
@@ -71,7 +74,7 @@ export function buildReportData(values: FormValues, result: Result, mode: Prepay
   const preYear = pre > 0 ? Math.max(1, Math.ceil(k / 12)) : 0
   const rows = sim.rows.map((r, i) => ({
     year: r.year + (i + 1 === preYear ? '*' : ''),
-    principal: pdfMoney(r.principal), interest: pdfMoney(r.interest), total: pdfMoney(r.total), balance: pdfMoney(r.balance),
+    principal: num(r.principal), interest: num(r.interest), total: num(r.total), balance: num(r.balance),
   }))
 
   const c = chartModel(sim, base, active)
@@ -108,9 +111,9 @@ export function buildReportData(values: FormValues, result: Result, mode: Prepay
     options,
     rows,
     totals: {
-      principal: pdfMoney(sim.rows.reduce((s, r) => s + r.principal, 0)),
-      interest: pdfMoney(sim.totalInterest),
-      total: pdfMoney(sim.P + sim.totalInterest),
+      principal: num(sim.rows.reduce((s, r) => s + r.principal, 0)),
+      interest: num(sim.totalInterest),
+      total: num(sim.P + sim.totalInterest),
     },
     chart,
     today: today_,

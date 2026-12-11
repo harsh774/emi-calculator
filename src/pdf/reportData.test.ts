@@ -21,7 +21,8 @@ test('existing-loan report', () => {
     { name: 'Lower EMI', emi: 'Rs. 19,839', left: 204, saves: 'Rs. 1,78,743', chosen: false },
   ])
   expect(d.rows).toHaveLength(18)
-  expect(d.totals.total).toBe('Rs. 46,58,819')
+  expect(d.totals.total).toBe('46,58,819')
+  expect(d.rows[0].principal).toMatch(/^[\d,]+$/)
   expect(d.inputs.map(i => i.label)).toEqual(['Loan amount', 'Interest rate', 'Tenure', 'EMIs paid'])
   expect(d.inputs[0]).toEqual({ label: 'Loan amount', value: 'Rs. 25,00,000', sub: 'Rs. 25 lakh' })
   expect(d.inputs[3]).toEqual({ label: 'EMIs paid', value: '36 of 240', sub: 'Part-payment Rs. 2,00,000' })
