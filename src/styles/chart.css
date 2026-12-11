@@ -37,7 +37,40 @@
 
 .pc-scrub { display: flex; flex-direction: column; gap: 6px; }
 .pc-scrub label { font-size: 13px; font-weight: 600; color: var(--muted, #4F5B6D); }
-.pc-scrub input[type='range'] { width: 100%; }
+/* Range track: blue fill comes from the inline gradient; the thumb is a rupee sign. */
+.pc-scrub input[type='range'] {
+  width: 100%;
+  height: 8px;
+  margin: 16px 0;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.pc-scrub input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 38px;
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M7 7h18M7 14h18M12 7c9 0 9 14 0 14H7l13 13' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 7h18M7 14h18M12 7c9 0 9 14 0 14H7l13 13' fill='none' stroke='%231D4A93' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(18, 48, 94, .3));
+  transition: transform .15s ease;
+}
+.pc-scrub input[type='range']::-moz-range-thumb {
+  width: 30px;
+  height: 38px;
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M7 7h18M7 14h18M12 7c9 0 9 14 0 14H7l13 13' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 7h18M7 14h18M12 7c9 0 9 14 0 14H7l13 13' fill='none' stroke='%231D4A93' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(18, 48, 94, .3));
+}
+.pc-scrub input[type='range']:active::-webkit-slider-thumb { transform: scale(1.1); }
+.pc-scrub input[type='range']:focus-visible { outline: 2px solid var(--navy, #1D4A93); outline-offset: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .pc-scrub input[type='range']::-webkit-slider-thumb { transition: none; }
+}
 
 @media (max-width: 600px) {
   .pc { padding: 20px 16px; }
