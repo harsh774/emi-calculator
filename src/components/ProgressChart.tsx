@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { chartModel, pointLabel, yUnit } from '../lib/chart'
+import { chartModel, pointLabel } from '../lib/chart'
 import { inr } from '../lib/format'
 import type { LoanSimulation } from '../lib/loan'
 import '../styles/chart.css'
@@ -20,8 +20,6 @@ export function ProgressChart({ sim, base, active }: Props) {
   const repaid = Math.round((1 - sp.bal / sim.P) * 100)
   const n = base.n
   const xPct = (m: number) => (m / n) * 100
-  const yMax = yUnit(sim, base) * 4
-  const yPct = (v: number) => ((300 - (v / yMax) * 290) / 300) * 100
   const xs = c.points.map(p => xPct(p.m))
   const selLeft = xs[sel]
   const summary = `${label}: paid ${inr(sp.paid)}, still owed ${inr(sp.bal)}`
@@ -81,8 +79,8 @@ export function ProgressChart({ sim, base, active }: Props) {
             </>
           )}
           <div className="pc-cursor" aria-hidden="true" style={{ left: selLeft + '%' }} />
-          <div className="pc-dot pc-dot-bal" aria-hidden="true" style={{ left: selLeft + '%', top: yPct(sp.bal) + '%' }} />
-          <div className="pc-dot pc-dot-paid" aria-hidden="true" style={{ left: selLeft + '%', top: yPct(sp.paid) + '%' }} />
+          <div className="pc-dot pc-dot-bal" aria-hidden="true" style={{ left: selLeft + '%', top: c.yPct(sp.bal) + '%' }} />
+          <div className="pc-dot pc-dot-paid" aria-hidden="true" style={{ left: selLeft + '%', top: c.yPct(sp.paid) + '%' }} />
           {c.points.map((_, i) => {
             const a = i ? (xs[i - 1] + xs[i]) / 2 : 0
             const b = i < last ? (xs[i] + xs[i + 1]) / 2 : 100
@@ -114,7 +112,6 @@ export function ProgressChart({ sim, base, active }: Props) {
           max={last}
           step={1}
           value={sel}
-          aria-label="Move through the loan"
           aria-valuetext={summary}
           onChange={e => pick(Number(e.target.value))}
           style={{ background: `linear-gradient(90deg, var(--balance, #1E4E9A) ${selPct}%, #DCE3EE ${selPct}%)` }}

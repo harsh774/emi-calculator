@@ -3,6 +3,7 @@ import type { KeyPoint, LinePoint, LoanSimulation } from './loan'
 
 export interface ChartModel {
   balPath: string; balArea: string; paidPath: string; basePath: string | null
+  yPct: (v: number) => number
   yTicks: { label: string; top: number }[]; xTicks: { label: string; left: number }[]
   todayLeft: number | null; endLeft: number | null; endLabel: string
   points: KeyPoint[]; defaultIndex: number; crossText: string
@@ -26,12 +27,13 @@ export function chartModel(sim: LoanSimulation, base: LoanSimulation, active: bo
   const yMax = unit * 4
   const X = (m: number) => (m / n) * 1000
   const Y = (v: number) => 300 - (v / yMax) * 290
+  const yPct = (v: number) => Y(v) / 3
   const path = (list: LinePoint[], key: 'bal' | 'paid') =>
     list.map((p, i) => (i ? 'L' : 'M') + X(p.m).toFixed(1) + ' ' + Y(p[key]).toFixed(1)).join(' ')
 
   const balPath = path(ln, 'bal')
   const endX = X(ln[ln.length - 1].m).toFixed(1)
-  const yTicks = [0, 1, 2, 3, 4].map(v => ({ label: shortInr(unit * v), top: Y(unit * v) / 3 }))
+  const yTicks = [0, 1, 2, 3, 4].map(v => ({ label: shortInr(unit * v), top: yPct(unit * v) }))
 
   const yrs = Math.ceil(n / 12), xs = [1, 2, 5, 10].find(v => yrs / v <= 6) ?? 10
   const xTicks: ChartModel['xTicks'] = [{ label: 'Start', left: 0 }]
@@ -52,7 +54,7 @@ export function chartModel(sim: LoanSimulation, base: LoanSimulation, active: bo
     balArea: balPath + ' L' + endX + ' 300 L0 300 Z',
     paidPath: path(ln, 'paid'),
     basePath: hasPre ? path(base.line.filter(p => p.m >= sim.k), 'bal') : null,
-    yTicks, xTicks,
+    yPct, yTicks, xTicks,
     todayLeft: active && sim.k > 0 ? X(sim.k) / 10 : null,
     endLeft: showEnd ? X(sim.end) / 10 : null,
     endLabel: showEnd ? 'Now ends ' + (sim.end % 12 ? Math.floor(sim.end / 12) + 'y ' + (sim.end % 12) + 'm' : 'Yr ' + sim.end / 12) : '',

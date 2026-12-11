@@ -23,7 +23,7 @@ test('renders header, brand link and footer', () => {
 
 test('defaults show the chart scrubber and a 5-year schedule', () => {
   render(<App />)
-  expect(screen.getByRole('slider', { name: 'Move through the loan' })).toBeInTheDocument()
+  expect(screen.getByRole('slider', { name: 'Drag to any point in the loan' })).toBeInTheDocument()
   expect(screen.getAllByRole('row')).toHaveLength(6)
 })
 
